@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?><racelist>
+<racers>
+<racer racer_id="32" racer_last_name="Gabriel" racer_name="David" racer_points="78" racer_team="Alphine Team"/>
+<racer racer_id="27" racer_last_name="Travolta" racer_name="John" racer_points="144" racer_team="Alphine Team"/>
+<racer racer_id="30" racer_last_name="Johnson" racer_name="Michael" racer_points="95" racer_team="Auto Vaz Team"/>
+<racer racer_id="40" racer_last_name="Kudr" racer_name="Alex" racer_points="105" racer_team="Auto Vaz Team"/>
+<racer racer_id="34" racer_last_name="Faberje" racer_name="Jack" racer_points="52" racer_team="Mercedes Petronas"/>
+<racer racer_id="42" racer_last_name="Jama" racer_name="Dava" racer_points="159" racer_team="Red Bull Racing"/>
+<racer racer_id="3" racer_last_name="Johnson" racer_name="Bob" racer_points="100" racer_team="Red Bull Racing"/>
+<racer racer_id="38" racer_last_name="Racer" racer_name="Alex" racer_points="1" racer_team="Red Bull Racing"/>
+<racer racer_id="29" racer_last_name="Smith" racer_name="Alex" racer_points="120" racer_team="Red Bull Racing"/>
+<racer racer_id="31" racer_last_name="Carter" racer_name="Thomas" racer_points="150" racer_team="Scuderia Ferrari"/>
+</racers>
+<teams>
+<team team_id="1" team_name="Red Bull Racing"/>
+<team team_id="2" team_name="Mercedes Petronas"/>
+<team team_id="3" team_name="Scuderia Ferrari"/>
+<team team_id="5" team_name="Alphine Team"/>
+<team team_id="14" team_name="Red Bulls"/>
+<team team_id="15" team_name="Auto Vaz Team"/>
+</teams>
+<tracks>
+<track track_id="1" track_place="Monte Carlo" track_winners="Travolta"/>
+<track track_id="5" track_place="Montreal" track_winners="Gabriel, Faberje, Kudr"/>
+<track track_id="2" track_place="Monza" track_winners="Johnson, Jama, Smith"/>
+<track track_id="14" track_place="Moscow" track_winners="Travolta, Carter"/>
+<track track_id="3" track_place="Suzuka" track_winners="Faberje, Jama, Kudr"/>
+</tracks>
+<competitions>
+<competition competition_id="1" competition_name="Grand Prix Monaco"/>
+<competition competition_id="2" competition_name="Grand Prix Italy"/>
+<competition competition_id="3" competition_name="Grand Prix Japan"/>
+<competition competition_id="4" competition_name="Grand Prix Australia"/>
+<competition competition_id="5" competition_name="Grand Prix Canada"/>
+<competition competition_id="11" competition_name="Grand Prix Moscow"/>
+</competitions>
+<schedules>
+<schedule competition="Grand Prix Italy" date="2024-09-08" schedule_id="2" teams_of_schedule="Red Bulls" track="Monza"/>
+<schedule competition="Grand Prix Japan" date="2024-10-13" schedule_id="3" teams_of_schedule="Red Bulls" track="Suzuka"/>
+<schedule competition="Grand Prix Canada" date="2024-06-09" schedule_id="5" teams_of_schedule="Scuderia Ferrari, Alphine Team" track="Montreal"/>
+<schedule competition="Grand Prix Monaco" date="2024-06-09" schedule_id="6" teams_of_schedule="Scuderia Ferrari, Alphine Team" track="Monte Carlo"/>
+<schedule competition="Grand Prix Italy" date="2024-06-09" schedule_id="7" teams_of_schedule="Scuderia Ferrari, Alphine Team" track="Monza"/>
+<schedule competition="Grand Prix Italy" date="2020-12-12" schedule_id="11" teams_of_schedule="Red Bulls" track="Suzuka"/>
+<schedule competition="Grand Prix Canada" date="2024-12-30" schedule_id="21" teams_of_schedule="Scuderia Ferrari, Red Bulls" track="Monte Carlo"/>
+<schedule competition="Grand Prix Monaco" date="2023-05-05" schedule_id="23" teams_of_schedule="Scuderia Ferrari, Alphine Team" track="Monte Carlo"/>
+<schedule competition="Grand Prix Italy" date="2024-02-20" schedule_id="24" teams_of_schedule="Red Bulls" track="Montreal"/>
+<schedule competition="Grand Prix Canada" date="2024-06-10" schedule_id="25" teams_of_schedule="Red Bulls" track="Moscow"/>
+<schedule competition="Grand Prix Monaco" date="2023-12-12" schedule_id="27" teams_of_schedule="Mercedes Petronas, Alphine Team, Auto Vaz Team" track="Monte Carlo"/>
+</schedules>
+</racelist>

@@ -1,0 +1,908 @@
+package org.race;
+
+import org.race.exceptions.*;
+//import org.race.validators.*;
+
+// Подключение графических библиотек
+import net.sf.jasperreports.engine.data.JRXmlDataSource;
+import org.w3c.dom.*;
+
+import java.awt.BorderLayout;
+import java.awt.*;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
+import javax.persistence.EntityManager;
+import javax.persistence.EntityManagerFactory;
+import javax.persistence.Persistence;
+import javax.swing.*;
+import javax.swing.table.DefaultTableModel;
+import java.io.FileWriter;
+import java.io.IOException;
+import java.util.List;
+import javax.swing.border.EmptyBorder;
+
+import javax.xml.parsers.DocumentBuilder;
+import javax.xml.parsers.DocumentBuilderFactory;
+import javax.xml.parsers.ParserConfigurationException;
+import javax.xml.transform.*;
+import javax.xml.transform.dom.DOMSource;
+import javax.xml.transform.stream.StreamResult;
+
+import net.sf.jasperreports.engine.*;
+import net.sf.jasperreports.engine.export.JRPdfExporter;
+import net.sf.jasperreports.export.SimpleExporterInput;
+import net.sf.jasperreports.export.SimpleOutputStreamExporterOutput;
+
+import java.util.HashMap;
+
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+
+public class AppNew {
+    // Объявления графических компонентов
+    private JFrame raceList;
+    private DefaultTableModel model;
+    private JButton saveData;
+    private JToolBar toolBar;
+    private JScrollPane scroll;
+    private JTable races;
+    private JComboBox author;
+    private JTextField raceName;
+    private JButton filter;
+    private JPanel buttonsPanel;
+    private JButton start;
+    private JButton stop;
+    private BoxLayout boxLayout;
+    private String condition="racers";
+    private JPanel MainPanel;
+    private JTable table;
+    private int intId;
+    private EntityManager em;
+    private EntityManagerFactory emf;
+    private JTextField name_field;
+    private JTextField last_name_field;
+    private JTextField points_field;
+    private JTextField team_field;
+    private JTextField team_name_field;
+    private JTextField track_place_field;
+    private JTextField competition_name_field;
+    private JTextField competition_field;
+    private JTextField date_field;
+    private JTextField track_of_schedule_field;
+    private JTextField teams_of_schedule_field;
+
+    private static final Logger logger = LogManager.getLogger(AppNew.class);
+
+
+    public void initButtons(){
+    }
+
+    public void initElements(){
+        emf = Persistence.createEntityManagerFactory("race_persistence");
+        em = emf.createEntityManager();
+        // Создание окна
+        raceList = new JFrame("Форсаж");
+        raceList.setSize(1000, 400);
+
+        JPanel buttonsPane = new JPanel(new GridLayout(0, 1));
+        buttonsPane.setPreferredSize(new Dimension(300, 350));
+
+        toolBar = new JToolBar("Панель инструментов");
+
+        JPanel saveButtonPanel = new JPanel();
+        saveButtonPanel.setLayout(new BoxLayout(saveButtonPanel, BoxLayout.X_AXIS));
+
+        saveButtonPanel.setPreferredSize(new Dimension(150, 30)); // Задаем размеры панели
+
+        // Загрузка исходного изображения
+        ImageIcon originalIcon = new ImageIcon("C:\\Learning\\Coding\\Java\\race\\src\\main\\java\\org\\race\\img\\save.png");
+        // Изменение размера изображения до 30x30 (например)
+        Image scaledImage = originalIcon.getImage().getScaledInstance(20, 20, Image.SCALE_SMOOTH);
+        // Создание новой иконки с измененным размером
+        ImageIcon scaledIcon = new ImageIcon(scaledImage);
+
+        saveData = new JButton(scaledIcon);
+        //saveData.setPreferredSize(new Dimension(10, 10)); // Задаем размеры панели
+
+        saveButtonPanel.add(saveData); // Помещаем кнопку на панель
+
+        toolBar.add(saveButtonPanel);
+
+        initButtons();
+
+        JButton racers = new JButton("Гонщики");
+        JButton teams = new JButton("Команды");
+        JButton tracks = new JButton("Трассы");
+        JButton schedules = new JButton("Расписание");
+        JButton competitions = new JButton("Соревнования");
+
+
+        // добавляем кнопки на панель
+        buttonsPane.add(schedules);
+        buttonsPane.add(competitions);
+        buttonsPane.add(racers);
+        buttonsPane.add(teams);
+        buttonsPane.add(tracks);
+
+        raceList.setLocationRelativeTo(null);
+        raceList.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        //buttonsPanel.setLayout(new BoxLayout(buttonsPanel, BoxLayout.PAGE_AXIS));
+        raceList.add(toolBar, BorderLayout.NORTH);
+        raceList.add(buttonsPane, BorderLayout.WEST);
+
+
+
+        MainPanel = new JPanel(new GridLayout(0, 1));
+        table = checkCondition(condition);
+        JScrollPane TableScrollPane = new JScrollPane(table);
+        MainPanel.add(TableScrollPane);
+        raceList.add(MainPanel);
+        updateTable(condition, TableScrollPane);
+
+        //raceList.add(TableScrollPane, BorderLayout.CENTER);
+
+        JPanel buttonDownPanel = new JPanel();
+        raceList.add(buttonDownPanel, BorderLayout.SOUTH);
+
+        JButton addNewBtn = new JButton("Добавить");
+        buttonDownPanel.add(addNewBtn, BorderLayout.WEST);
+
+        JButton deleteBtn = new JButton("Удалить");
+        buttonDownPanel.add(deleteBtn);
+
+        racers.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent e) {
+                condition = "racers";
+                logger.info("Condition set to 'racers'.");
+                updateTable(condition, TableScrollPane);
+                logger.debug("Table updated for 'racers'.");
+            }
+        });
+
+        teams.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent e) {
+                condition = "teams";
+                logger.info("Condition set to 'teams'.");
+                updateTable(condition, TableScrollPane);
+                logger.debug("Table updated for 'teams'.");            }
+        });
+
+        tracks.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent e) {
+                condition = "tracks";
+                logger.info("Condition set to 'tracks'.");
+                updateTable(condition, TableScrollPane);
+                logger.debug("Table updated for 'tracks'.");
+
+            }
+        });
+
+        schedules.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent e) {
+                condition = "schedules";
+                logger.info("Condition set to 'schedules'.");
+                updateTable(condition, TableScrollPane);
+                logger.debug("Table updated for 'schedules'.");
+
+            }
+        });
+
+        competitions.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent e) {
+                condition = "competitions";
+                logger.info("Condition set to 'competitions'.");
+                updateTable(condition, TableScrollPane);
+                logger.debug("Table updated for 'competitions'.");
+                //saveXml(condition);
+
+            }
+        });
+
+        saveData.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                saveXml(condition);
+                logger.info("Data saved to xml and pdf");
+            }
+        });
+
+        addNewBtn.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                logger.info("New data addition initiated for condition: " + condition);
+                JFrame frame = new JFrame("Добавление");
+
+                if (condition.equals("racers")){
+                    logger.debug("Preparing UI for adding a new racer.");
+                    frame.setSize(400,200);
+                    JPanel panel = new JPanel(new GridLayout(4, 2, 10, 10)); // Панель с GridLayout
+                    panel.setBorder(new EmptyBorder(20, 20, 20, 20)); // Отступы: 20 пикселей со всех сторон
+
+                    // Добавляем метки и текстовые поля
+                    JLabel name = new JLabel("First name:");
+                    name_field = new JTextField(15);
+                    JLabel last_name = new JLabel("Last name:");
+                    last_name_field = new JTextField(15);
+                    JLabel points = new JLabel("Points:");
+                    points_field = new JTextField(15);
+                    JLabel team = new JLabel("Team:");
+                    team_field = new JTextField(15);
+
+                    // Добавляем компоненты в панель
+                    panel.add(name);
+                    panel.add(name_field);
+                    panel.add(last_name);
+                    panel.add(last_name_field);
+                    panel.add(points);
+                    panel.add(points_field);
+                    panel.add(team);
+                    panel.add(team_field);
+
+                    // Добавляем панель в окно
+                    frame.add(panel);
+
+                } else if (condition.equals("teams")) {
+                    logger.debug("Preparing UI for adding a new team.");
+                    frame.setSize(400,125);
+
+                    JPanel panel = new JPanel(new GridLayout(1, 2, 10, 10)); // Панель с GridLayout
+                    panel.setBorder(new EmptyBorder(20, 20, 20, 20)); // Отступы: 20 пикселей со всех сторон
+
+                    // Добавляем метки и текстовые поля
+                    JLabel team_name = new JLabel("Team name:");
+                    team_name_field = new JTextField(15);
+
+
+                    // Добавляем компоненты в панель
+                    panel.add(team_name);
+                    panel.add(team_name_field);
+
+                    // Добавляем панель в окно
+                    frame.add(panel);
+
+                } else if (condition.equals("tracks")) {
+                    logger.debug("Preparing UI for adding a new track.");
+                    frame.setSize(400,125);
+
+                    JPanel panel = new JPanel(new GridLayout(1, 2, 10, 10)); // Панель с GridLayout
+                    panel.setBorder(new EmptyBorder(20, 20, 20, 20)); // Отступы: 20 пикселей со всех сторон
+
+                    // Добавляем метки и текстовые поля
+                    JLabel track_place = new JLabel("Track place:");
+                    track_place_field = new JTextField(15);
+
+
+                    // Добавляем компоненты в панель
+                    panel.add(track_place);
+                    panel.add(track_place_field);
+
+                    // Добавляем панель в окно
+                    frame.add(panel);
+                } else if (condition.equals("competitions")) {
+                    logger.debug("Preparing UI for adding a new competition.");
+                    frame.setSize(400,125);
+
+                    JPanel panel = new JPanel(new GridLayout(1, 2, 10, 10)); // Панель с GridLayout
+                    panel.setBorder(new EmptyBorder(20, 20, 20, 20)); // Отступы: 20 пикселей со всех сторон
+
+                    // Добавляем метки и текстовые поля
+                    JLabel competition_name = new JLabel("Competition name:");
+                    competition_name_field = new JTextField(15);
+
+
+                    // Добавляем компоненты в панель
+                    panel.add(competition_name);
+                    panel.add(competition_name_field);
+
+                    // Добавляем панель в окно
+                    frame.add(panel);
+                } else if (condition.equals("schedules")) {
+                    logger.debug("Preparing UI for adding a new schedule.");
+                    frame.setSize(400,200);
+
+                    JPanel panel = new JPanel(new GridLayout(4, 2, 10, 10)); // Панель с GridLayout
+                    panel.setBorder(new EmptyBorder(20, 20, 20, 20)); // Отступы: 20 пикселей со всех сторон
+
+                    // Добавляем метки и текстовые поля
+                    JLabel competition = new JLabel("Competition:");
+                    competition_field = new JTextField(15);
+
+                    JLabel date = new JLabel("Date(DD.MM.YYYY):");
+                    date_field = new JTextField(15);
+
+                    JLabel track_of_schedule = new JLabel("Track of schedule:");
+                    track_of_schedule_field = new JTextField(15);
+
+                    JLabel teams_of_schedule = new JLabel("Teams of schedule:");
+                    teams_of_schedule_field = new JTextField(15);
+
+
+                    // Добавляем компоненты в панель
+                    panel.add(competition);
+                    panel.add(competition_field);
+                    panel.add(date);
+                    panel.add(date_field);
+                    panel.add(track_of_schedule);
+                    panel.add(track_of_schedule_field);
+                    panel.add(teams_of_schedule);
+                    panel.add(teams_of_schedule_field);
+
+                    // Добавляем панель в окно
+                    frame.add(panel);
+
+                }
+                JButton saveBtn = new JButton("Сохранить");
+                saveBtn.setPreferredSize(new Dimension(10,30));
+                frame.add(saveBtn, BorderLayout.SOUTH);
+                saveBtn.addActionListener(new ActionListener() {
+                    @Override
+                    public void actionPerformed(ActionEvent e) {
+                        logger.warn("Attempting to add data");
+                        try {
+                            validator_add_data();
+                            logger.info("Data added");
+                        } catch (EmptyString ex) {
+                            // Перехватываем наше исключение и показываем сообщение пользователю
+                            //JOptionPane.showMessageDialog(frame, ex.getMessage(), "Ошибка!", JOptionPane.ERROR_MESSAGE);
+                            logger.error("Failed to add data: " + ex.getMessage());
+                            JOptionPane.showMessageDialog(frame, ex.toString());
+                        }
+                        if (condition.equals("racers")){
+                            addRacer(name_field.getText(), last_name_field.getText(), Integer.parseInt(points_field.getText()), team_field.getText());
+                            updateTable("racers", TableScrollPane);
+                            logger.debug("Table updated after addition for condition: " + condition);
+                        } else if (condition.equals("teams")) {
+                            addTeam(team_name_field.getText());
+                            updateTable("teams", TableScrollPane);
+                            logger.debug("Table updated after addition for condition: " + condition);
+                        } else if (condition.equals("tracks")) {
+
+                            addTrack(track_place_field.getText());
+                            updateTable("tracks", TableScrollPane);
+                            logger.debug("Table updated after addition for condition: " + condition);
+                        }
+                        logger.info("Saved new element of " + condition);
+                    }
+
+                });
+                frame.setLocationRelativeTo(null);
+                frame.setVisible(true);
+            }
+        });
+
+        deleteBtn.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                logger.warn("Attempting to delete data for condition: " + condition);
+                try {
+                    deleteData(condition, intId);
+                    logger.info("Data deleted for condition: " + condition);
+                } catch (NullDeleteString ex) {
+                    logger.error("Failed to delete data: " + ex.getMessage());
+                    JOptionPane.showMessageDialog(raceList, ex.toString());
+                }
+                updateTable(condition, TableScrollPane);
+                logger.debug("Table updated after deletion for condition: " + condition);
+            }
+        });
+    }
+
+
+    public void show() {
+        initElements();
+
+        // Визуализация экранной формы
+        raceList.setVisible(true);
+    }
+
+
+
+    public JTable showTable(String[] columnNames, Object[][] data) {
+        JTable table = new JTable(data, columnNames);
+
+        return table;
+    }
+
+    // Метод для добавления MouseListener к таблице
+    private void addMouseListenerToTable(JTable table) {
+        table.addMouseListener(new java.awt.event.MouseAdapter() {
+            @Override
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                int selectedRow = table.getSelectedRow(); // Индекс выбранной строки
+                int idColumnIndex = 0; // Предположим, что id находится в первом столбце (индекс 0)
+
+                if (selectedRow >= 0) {
+                    Object id = table.getValueAt(selectedRow, idColumnIndex); // Получаем значение id
+                    intId = Integer.parseInt(id.toString());
+                    //System.out.println("Гонщик с id: " + id + " был успешно удален.");
+
+                }
+                logger.info("Number of row wrote");
+            }
+        });
+    }
+    public void addRacer(String name, String last_name, int points, String team_field){
+        EntityManagerFactory emf = Persistence.createEntityManagerFactory("race_persistence");
+        EntityManager em = emf.createEntityManager();
+        em.getTransaction().begin();
+
+        Racer rc = new Racer();
+        rc.setRacer_name(name);
+        rc.setRacer_last_name(last_name);
+        rc.setRacer_point(points);
+
+        try {
+            // Поиск команды по имени с помощью JPQL-запроса
+            Team tm = em.createQuery("SELECT t FROM Team t WHERE t.team_name = :teamName", Team.class)
+                    .setParameter("teamName", team_field)
+                    .getSingleResult();
+
+            // Если команда найдена, установить ее в Racer
+            rc.setRacer_team(tm);
+
+            // Сохранение Racer в базе данных
+            em.persist(rc);
+            em.getTransaction().commit();
+        } catch (Exception e) {
+            em.getTransaction().rollback();
+            throw new RuntimeException(e);
+        } finally {
+            em.close();
+            emf.close();
+        }
+    }
+
+    public void addTeam(String name){
+        EntityManagerFactory emf = Persistence.createEntityManagerFactory("race_persistence");
+        EntityManager em = emf.createEntityManager();
+        em.getTransaction().begin();
+
+        Team tm = new Team();
+        tm.setTeam_name(name);
+        em.persist(tm);
+        em.getTransaction().commit();
+        em.close();
+        emf.close();
+    }
+
+    public void addTrack(String place){
+        EntityManagerFactory emf = Persistence.createEntityManagerFactory("race_persistence");
+        EntityManager em = emf.createEntityManager();
+        em.getTransaction().begin();
+
+        Track tk = new Track();
+        tk.setTrack_place(place);
+        em.persist(tk);
+        em.getTransaction().commit();
+        em.close();
+        emf.close();
+    }
+
+    public void validator_add_data() throws EmptyString {
+        if (condition.equals("racers")) {
+            if (name_field.getText().trim().equals("")) {
+                // Бросаем исключение, если поле пустое
+                throw new EmptyString();
+            }
+
+            if (last_name_field.getText().trim().equals("")) {
+                // Бросаем исключение, если поле пустое
+                throw new EmptyString();
+            }
+
+            if (points_field.getText().trim().equals("")) {
+                // Бросаем исключение, если поле пустое
+                throw new EmptyString();
+            }
+
+            if (team_field.getText().trim().equals("")) {
+                // Бросаем исключение, если поле пустое
+                throw new EmptyString();
+            }
+
+            // Логика для сохранения данных "racers"
+        } else if (condition.equals("teams")) {
+            // Логика для сохранения данных "teams"
+            if (team_name_field.getText().trim().equals("")) {
+                // Бросаем исключение, если поле пустое
+                throw new EmptyString();
+            }
+        } else if (condition.equals("tracks")) {
+            // Логика для сохранения данных "tracks"
+            if (track_place_field.getText().trim().equals("")) {
+                // Бросаем исключение, если поле пустое
+                throw new EmptyString();
+            }
+        } else if (condition.equals("competitions")) {
+            // Логика для сохранения данных "tracks"
+            if (competition_name_field.getText().trim().equals("")) {
+                // Бросаем исключение, если поле пустое
+                throw new EmptyString();
+            }
+        } else if (condition.equals("schedules")) {
+            // Логика для сохранения данных "tracks"
+            if (competition_field.getText().trim().equals("")) {
+                // Бросаем исключение, если поле пустое
+                throw new EmptyString();
+            }
+            if (date_field.getText().trim().equals("")) {
+                // Бросаем исключение, если поле пустое
+                throw new EmptyString();
+            }
+            if (track_of_schedule_field.getText().trim().equals("")) {
+                // Бросаем исключение, если поле пустое
+                throw new EmptyString();
+            }
+            if (teams_of_schedule_field.getText().trim().equals("")) {
+                // Бросаем исключение, если поле пустое
+                throw new EmptyString();
+            }
+        }
+    }
+
+
+    public JTable checkCondition(String condition){
+        String[] columnnNamesRacers = {"racer_id", "racer_name", "racer_last_name", "racer_point", "racer_team"};
+        /*
+        Object[][] dataRacers = {
+                {1, "John", "Doe", 120, 3},
+                {2, "Mary", "Smith", 150, 2},
+                {3, "Bob", "Johnson", 90, 1},
+                {4, "Alice", "Williams", 130, 2},
+                {5, "Tom", "Brown", 110, 3}
+        };
+
+         */
+
+        String[] columnnNamesTeams = {"team_id", "team_name"};
+        Object[][] dataTeams = {
+                {1, "Red Bull Racing"},
+                {2, "Mercedes-AMG Petronas"},
+                {3, "Scuderia Ferrari"},
+                {4, "McLaren F1 Team"},
+                {5, "Alpine F1 Team"}
+        };
+
+        String[] columnnNamesCompetitions = {"competition_id", "competition_name"};
+        Object[][] dataCompetitions = {
+                {1, "Grand Prix Monaco"},
+                {2, "Grand Prix Italy"},
+                {3, "Grand Prix Japan"},
+                {4, "Grand Prix Australia"},
+                {5, "Grand Prix Canada"}
+        };
+
+        String[] columnnNamesSchedules = {"schedule_id", "competiton_id", "date", "track_id", "amount_of_teams"};
+        Object[][] dataSchedules = {
+                {1, 1, "2024-05-25", 1, 3},
+                {2, 2, "2024-09-08", 2, 4},
+                {3, 3, "2024-10-13", 3, 2},
+                {4, 4, "2024-03-17", 4, 5},
+                {5, 5, "2024-06-09", 5, 1}
+        };
+
+        String[] columnnNamesTracks = {"track_id", "track_name"};
+        Object[][] dataTracks = {
+                {1, "Monte Carlo"},
+                {2, "Monza"},
+                {3, "Suzuka"},
+                {4, "Melbourne"},
+                {5, "Montreal"}
+        };
+
+        if (condition.equals("racers")){
+            return showTable(columnnNamesRacers, getData(condition));
+        }
+        else if (condition.equals("teams")) {
+            return showTable(columnnNamesTeams, getData(condition));
+        }
+        else if (condition.equals("competitions")) {
+            return showTable(columnnNamesCompetitions, getData(condition));
+        }
+        else if (condition.equals("tracks")) {
+            return showTable(columnnNamesTracks, getData(condition));
+        }
+        else if (condition.equals("schedules")) {
+            return showTable(columnnNamesSchedules, getData(condition));
+        }
+        return null;
+    }
+
+    public JTable updateTable(String condition, JScrollPane scrollPane) {
+        table = checkCondition(condition); // Получаем новую таблицу
+        scrollPane.setViewportView(table); // Обновляем содержимое JScrollPane новой таблицей
+        scrollPane.revalidate(); // Перерисовываем интерфейс
+        scrollPane.repaint(); // Перерисовываем компоненты
+        addMouseListenerToTable(table);
+        return table;
+    }
+
+    public Object[][] getDataRacers(){
+
+
+        // Открываем транзакцию
+        //em.getTransaction().begin();
+
+        // Выполняем запрос для получения всех гонщиков
+        List<Racer> racers = em.createQuery("SELECT r FROM Racer r", Racer.class).getResultList();
+
+        // Преобразуем List<Racer> в Object[][]
+        Object[][] dataRacers = new Object[racers.size()][5];
+
+        for (int i = 0; i < racers.size(); i++) {
+            Racer racer = racers.get(i);
+            dataRacers[i][0] = racer.getRacer_id();
+            dataRacers[i][1] = racer.getRacer_name();
+            dataRacers[i][2] = racer.getRacer_last_name();
+            dataRacers[i][3] = racer.getRacer_point();
+            dataRacers[i][4] = racer.getRacer_team().getTeam_name();
+        }
+        return dataRacers;
+    }
+
+    public Object[][] getDataTeams(){
+
+        // Открываем транзакцию
+        //em.getTransaction().begin();
+
+        // Выполняем запрос для получения всех гонщиков
+        List<Team> teams = em.createQuery("SELECT r FROM Team r", Team.class).getResultList();
+
+        // Преобразуем List<Racer> в Object[][]
+        Object[][] dataTeams = new Object[teams.size()][2];
+
+        for (int i = 0; i < teams.size(); i++) {
+            Team team = teams.get(i);
+            dataTeams[i][0] = team.getTeam_id();
+            dataTeams[i][1] = team.getTeam_name();
+        }
+        return dataTeams;
+    }
+
+    public Object[][] getDataTracks(){
+
+        // Открываем транзакцию
+        //em.getTransaction().begin();
+
+        // Выполняем запрос для получения всех гонщиков
+        List<Track> tracks = em.createQuery("SELECT r FROM Track r", Track.class).getResultList();
+
+        // Преобразуем List<Racer> в Object[][]
+        Object[][] dataTracks = new Object[tracks.size()][2];
+
+        for (int i = 0; i < tracks.size(); i++) {
+            Track track = tracks.get(i);
+            dataTracks[i][0] = track.getTrack_id();
+            dataTracks[i][1] = track.getTrack_place();
+        }
+        return dataTracks;
+    }
+
+    public Object[][] getDataCompetitions(){
+
+        // Открываем транзакцию
+        //em.getTransaction().begin();
+
+        // Выполняем запрос для получения всех гонщиков
+        List<Competition> competitions = em.createQuery("SELECT r FROM Competition r", Competition.class).getResultList();
+
+        // Преобразуем List<Racer> в Object[][]
+        Object[][] dataCompetitions = new Object[competitions.size()][2];
+
+        for (int i = 0; i < competitions.size(); i++) {
+            Competition competition = competitions.get(i);
+            dataCompetitions[i][0] = competition.getCompetition_id();
+            dataCompetitions[i][1] = competition.getCompetition_name();
+        }
+        return dataCompetitions;
+    }
+
+    public Object[][] getDataSchedules(){
+
+        // Открываем транзакцию
+        //em.getTransaction().begin();
+
+        // Выполняем запрос для получения всех гонщиков
+        List<Schedule> schedules = em.createQuery("SELECT r FROM Schedule r", Schedule.class).getResultList();
+
+        // Преобразуем List<Racer> в Object[][]
+        Object[][] dataSchedules = new Object[schedules.size()][5];
+
+        for (int i = 0; i < schedules.size(); i++) {
+            Schedule schedule = schedules.get(i);
+            dataSchedules[i][0] = schedule.getSchedule_id();
+            dataSchedules[i][1] = schedule.getCompetition().getCompetition_name();
+            dataSchedules[i][2] = schedule.getDate();
+            dataSchedules[i][3] = schedule.getTrack_of_schedule().getTrack_place();
+            dataSchedules[i][4] = schedule.getTeams_of_schedule().size();
+
+        }
+        return dataSchedules;
+    }
+    public void deleteData(String condition, int ID) throws NullDeleteString {
+
+        // Выполняем запрос для получения всех гонщиков
+        em.getTransaction().begin();
+
+        // Находим сущность Racer по id
+        if (ID == 0) {
+            throw new NullDeleteString();
+        } else if (condition.equals("racers")) {
+            Racer racer = em.find(Racer.class, intId);
+            em.remove(racer);
+
+        } else if (condition.equals("teams")) {
+            Team team = em.find(Team.class, intId);
+            em.remove(team);
+
+        } else if (condition.equals("tracks")) {
+            Track track = em.find(Track.class, intId);
+            em.remove(track);
+
+        } else if (condition.equals("competitions")) {
+            Competition competition = em.find(Competition.class, intId);
+            em.remove(competition);
+
+        } else if (condition.equals("schedules")) {
+            Schedule schedule = em.find(Schedule.class, intId);
+            em.remove(schedule);
+        }
+        em.getTransaction().commit(); // Фиксируем изменения
+    }
+
+    public Object[][] getData(String condition){
+        String[] columnnNamesRacers = {"racer_id", "racer_name", "racer_last_name", "racer_point", "racer_team"};
+        String[] columnnNamesTeams = {"team_id", "team_name"};
+        String[] columnnNamesCompetitions = {"competition_id", "competition_name"};
+        String[] columnnNamesSchedules = {"schedule_id", "competiton_id", "date", "track_id", "teams_id"};
+        String[] columnnNamesTracks = {"track_id", "track_name"};
+
+        if (condition.equals("racers")){
+            return getDataRacers();
+        }
+        else if (condition.equals("teams")) {
+            return getDataTeams();
+        }
+        else if (condition.equals("competitions")) {
+            return getDataCompetitions();
+        }
+        else if (condition.equals("tracks")) {
+            return getDataTracks();
+        }
+        else if (condition.equals("schedules")) {
+            return getDataSchedules();
+        }
+
+        return new Object[0][];
+    }
+
+    public void saveXml(String condition){
+        if (condition.equals("racers")){
+            saveRacersXml();
+        } else if (condition.equals("teams")) {
+            saveTeamsXml();
+        } else if (condition.equals("tracks")) {
+            //saveTracksXml();
+        } else if (condition.equals("competitions")) {
+            //saveCompetitionsXml();
+        } else if (condition.equals("schedules")) {
+            //saveSchedulesXml();
+        }
+        print_pdf("C:\\Learning\\Coding\\Java\\race\\src\\main\\java\\org\\race\\race.xml", "/racelist/race", "C:\\Learning\\Coding\\Java\\race\\src\\main\\java\\org\\race\\race.jrxml", "C:\\Learning\\Coding\\Java\\race\\src\\main\\java\\org\\race\\race.pdf");
+    }
+
+    public void saveRacersXml() {
+        try {
+            // Инициализация документа
+            DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
+            DocumentBuilder builder = factory.newDocumentBuilder();
+            Document doc = builder.newDocument();
+
+            // Создание корневого элемента racelist и добавление его в документ
+            Node racelist = doc.createElement("racelist");
+            doc.appendChild(racelist);
+
+            // Создание дочерних элементов race и присвоение значений атрибутам
+            Object [][] Racers= getDataRacers();
+
+            for (int i = 0; i < Racers.length; i++) {
+                Element race = doc.createElement("race");
+                racelist.appendChild(race);
+                race.setAttribute("racer_id", String.valueOf(Racers[i][0]));
+                race.setAttribute("racer_name", String.valueOf(Racers[i][1]));
+                race.setAttribute("racer_last_name", String.valueOf(Racers[i][2]));
+                race.setAttribute("racer_points", String.valueOf(Racers[i][3]));
+            }
+
+            // Создание преобразователя документа
+            Transformer trans = TransformerFactory.newInstance().newTransformer();
+
+            // Используем try-with-resources для автоматического закрытия FileWriter
+            try (FileWriter fw = new FileWriter("C:\\Learning\\Coding\\Java\\race\\src\\main\\java\\org\\race\\race.xml")) {
+
+                trans.transform(new DOMSource(doc), new StreamResult(fw));
+            }
+        } catch (ParserConfigurationException e) {
+            e.printStackTrace();
+        } catch (TransformerException e) {
+            e.printStackTrace();
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
+
+    public void saveTeamsXml() {
+        try {
+            // Инициализация документа
+            DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
+            DocumentBuilder builder = factory.newDocumentBuilder();
+            Document doc = builder.newDocument();
+
+            // Создание корневого элемента teamlist и добавление его в документ
+            Node teamlist = doc.createElement("teamlist");
+            doc.appendChild(teamlist);
+
+            // Создание дочерних элементов race и присвоение значений атрибутам
+            Object [][] Teams= getDataTeams();
+
+            for (int i = 0; i < Teams.length; i++) {
+                Element race = doc.createElement("team");
+                teamlist.appendChild(race);
+                race.setAttribute("team_id", String.valueOf(Teams[i][0]));
+                race.setAttribute("team_name", String.valueOf(Teams[i][1]));
+            }
+
+            // Создание преобразователя документа
+            Transformer trans = TransformerFactory.newInstance().newTransformer();
+
+            // Используем try-with-resources для автоматического закрытия FileWriter
+            try (FileWriter fw = new FileWriter("C:\\Learning\\Coding\\Java\\race\\src\\main\\java\\org\\race\\team.xml")) {
+
+                trans.transform(new DOMSource(doc), new StreamResult(fw));
+            }
+        } catch (ParserConfigurationException e) {
+            e.printStackTrace();
+        } catch (TransformerException e) {
+            e.printStackTrace();
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
+
+    public static void print_pdf(String datasource, String xpath, String template, String resultPath) {
+        try {
+            // Указание источника XML-данных
+            JRDataSource ds = new JRXmlDataSource(datasource, xpath);
+
+            // Компиляция отчета на базе шаблона
+            JasperReport jasperReport = JasperCompileManager.compileReport(template);
+
+            // Заполнение отчета данными
+            JasperPrint print = JasperFillManager.fillReport(jasperReport, new HashMap<String, Object>(), ds);
+
+            // Определение формата экспорта на основе расширения файла
+            if (resultPath.toLowerCase().endsWith("pdf")) {
+                // Экспорт в формат PDF
+                JRPdfExporter exporter = new JRPdfExporter();
+                exporter.setExporterInput(new SimpleExporterInput(print));
+                exporter.setExporterOutput(new SimpleOutputStreamExporterOutput(resultPath));
+                exporter.exportReport();
+            } else {
+                /*
+                // Экспорт в формат HTML
+                JRHtmlExporter exporter = new JRHtmlExporter();
+                exporter.setExporterInput(new SimpleExporterInput(print));
+                exporter.setExporterOutput(new SimpleOutputStreamExporterOutput(resultPath));
+                exporter.exportReport();
+                 */
+            }
+        } catch (JRException e) {
+            e.printStackTrace(); // Логирование ошибки
+        }
+    }
+
+    public static void main(String[] args) {
+        // Создание и отображение экранной формы
+        new AppNew().show();
+    }
+}
